@@ -1,0 +1,15 @@
+/* Shared styles for React examples. */
+:root { font-family: Arial, sans-serif; line-height: 1.5; color: #202938; background: #f5f7fa; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 780px; margin: 30px auto; padding: 0 18px; }
+main > section, main > article { background: white; border: 1px solid #dbe2eb; border-radius: 8px; padding: 20px; }
+section section, section article { margin: 10px 0; padding: 12px; border: 1px solid #dbe2eb; border-radius: 6px; }
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; padding: 7px 11px; margin: 5px 7px 5px 0; }
+input, select, textarea { padding: 7px; max-width: 100%; }
+label { display: block; margin: 8px 0; }
+label input { display: block; }
+nav a { margin-right: 12px; }
+pre { overflow-x: auto; padding: 12px; background: #f2f5f9; }
+[role="alert"] { color: #a32424; }
