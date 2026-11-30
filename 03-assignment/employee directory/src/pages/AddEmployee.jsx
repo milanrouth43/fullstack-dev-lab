@@ -7,39 +7,57 @@ function AddEmployee({ addEmployee }) {
   const [email, setEmail] = useState("");
   const [department, setDepartment] = useState("");
 
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+
   const navigate = useNavigate();
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
 
+    // Check empty fields
     if (
       name.trim() === "" ||
       email.trim() === "" ||
       department.trim() === ""
     ) {
-      alert("Please fill in all fields");
+      setError("Please fill in all fields.");
       return;
     }
 
+    // Create employee object
     const newEmployee = {
-      id: Date.now(),
       name: name.trim(),
       email: email.trim(),
       department: department.trim()
     };
 
-    addEmployee(newEmployee);
+    setSaving(true);
+    setError("");
 
-    navigate("/employees");
+    try {
+      // Send employee data to the parent
+      await addEmployee(newEmployee);
+
+      // Go to the employee list
+      navigate("/employees");
+    } catch (error) {
+      setError("Unable to add employee. Please try again.");
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
     <div>
       <h2>Add Employee</h2>
 
+      {error && <p role="alert">{error}</p>}
+
       <form onSubmit={handleSubmit}>
-        <label>Name:</label>
+        <label htmlFor="employee-name">Name:</label>
         <input
+          id="employee-name"
           type="text"
           placeholder="Enter employee name"
           value={name}
@@ -47,8 +65,9 @@ function AddEmployee({ addEmployee }) {
           required
         />
 
-        <label>Email:</label>
+        <label htmlFor="employee-email">Email:</label>
         <input
+          id="employee-email"
           type="email"
           placeholder="Enter employee email"
           value={email}
@@ -56,8 +75,9 @@ function AddEmployee({ addEmployee }) {
           required
         />
 
-        <label>Department:</label>
+        <label htmlFor="employee-department">Department:</label>
         <input
+          id="employee-department"
           type="text"
           placeholder="Enter department"
           value={department}
@@ -65,7 +85,9 @@ function AddEmployee({ addEmployee }) {
           required
         />
 
-        <button type="submit">Add Employee</button>
+        <button type="submit" disabled={saving}>
+          {saving ? "Adding..." : "Add Employee"}
+        </button>
       </form>
     </div>
   );

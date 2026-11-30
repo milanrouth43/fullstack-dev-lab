@@ -1,0 +1,35 @@
+{
+  "employees": [
+    {
+      "id": "2",
+      "name": "Priya Sharma",
+      "email": "priya@gmail.com",
+      "department": "HR"
+    },
+    {
+      "id": "3",
+      "name": "Amit Roy",
+      "email": "amit@gmail.com",
+      "department": "Finance"
+    },
+    {
+      "id": "4",
+      "name": "Sneha Paul",
+      "email": "sneha@gmail.com",
+      "department": "Marketing"
+    },
+    {
+      "name": "sujan khan",
+      "email": "sujann@gmail.com",
+      "department": "IT",
+      "id": "aNn5v4bVW2s"
+    },
+    {
+      "name": "keka dinda",
+      "email": "keka@gmail.com",
+      "department": "MCA",
+      "id": "-_MfNVmUnhk"
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
+}

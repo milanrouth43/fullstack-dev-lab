@@ -4,7 +4,7 @@ function SearchBar({ search, setSearch }) {
     <div>
       <input
         type="text"
-        placeholder="Search employee by name..."
+        placeholder="Search by name or email..."
         value={search}
         onChange={(event) => setSearch(event.target.value)}
       />
