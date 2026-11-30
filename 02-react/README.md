@@ -10,6 +10,7 @@ React concepts and runnable examples organized by date. Each topic includes sour
 | [Day 2 — 16 November](./day-02-16-nov/README.md) | Functional components, hooks, conditional rendering, lists and keys |
 | [Day 3 — 18 November](./day-03-18-nov/README.md) | Component communication, forms, routing, project structure |
 | [Day 4 — 25 November](./day-04-25-nov/README.md) | APIs, Fetch, Axios, loading states, CRUD, service layer |
+| [Day 5 — 30 November](./day-05-30-nov/README.md) | Context API, useContext, useReducer, performance optimization, custom hooks, error boundaries |
 
 ## Run locally
 
@@ -90,6 +91,17 @@ Copy a complete ID into `selectedExample` in `src/App.jsx`. Use the topic links 
 | [CRUD Operations](./day-04-25-nov/05-crud-operations/README.md) | `day-04-25-nov/05-crud-operations/01-add-delete` <br> `day-04-25-nov/05-crud-operations/02-edit-record` |
 | [Service Layer](./day-04-25-nov/06-service-layer/README.md) | `day-04-25-nov/06-service-layer/01-service-get` <br> `day-04-25-nov/06-service-layer/02-service-post` |
 
+### [Day 5 — 30 November](./day-05-30-nov/README.md)
+
+| Topic | Example IDs |
+| --- | --- |
+| [React State Management](./day-05-30-nov/01-react-state-management/README.md) | `day-05-30-nov/01-react-state-management/01-local-state` <br> `day-05-30-nov/01-react-state-management/02-employee-context` |
+| [useContext Hook](./day-05-30-nov/02-usecontext-hook/README.md) | `day-05-30-nov/02-usecontext-hook/01-theme-context` <br> `day-05-30-nov/02-usecontext-hook/02-user-preferences` |
+| [useReducer Hook](./day-05-30-nov/03-usereducer-hook/README.md) | `day-05-30-nov/03-usereducer-hook/01-counter-reducer` <br> `day-05-30-nov/03-usereducer-hook/02-employee-reducer` |
+| [Performance Optimization](./day-05-30-nov/04-performance-optimization/README.md) | `day-05-30-nov/04-performance-optimization/01-react-memo` <br> `day-05-30-nov/04-performance-optimization/02-usememo` <br> `day-05-30-nov/04-performance-optimization/03-usecallback` |
+| [Custom Hooks](./day-05-30-nov/05-custom-hooks/README.md) | `day-05-30-nov/05-custom-hooks/01-use-fetch` <br> `day-05-30-nov/05-custom-hooks/02-use-local-storage` |
+| [Error Boundaries and Best Practices](./day-05-30-nov/06-error-boundaries-best-practices/README.md) | `day-05-30-nov/06-error-boundaries-best-practices/01-error-handling` <br> `day-05-30-nov/06-error-boundaries-best-practices/02-error-boundary` <br> `day-05-30-nov/06-error-boundaries-best-practices/03-reusable-component` |
+
 ## Build
 
 ```bash
@@ -98,4 +110,4 @@ npm run build
 
 Run this command from `02-react` to check that the project builds successfully.
 
-**Note:** API examples that use [JSONPlaceholder](https://jsonplaceholder.typicode.com/) require an internet connection. Write requests to this sample API are simulated.
+**Note:** Examples using [JSONPlaceholder](https://jsonplaceholder.typicode.com/) require an internet connection. Write requests to this sample API are simulated. The `useLocalStorage` example stores its value in the browser.
