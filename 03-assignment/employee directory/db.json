@@ -19,16 +19,34 @@
       "department": "Marketing"
     },
     {
-      "name": "sujan khan",
-      "email": "sujann@gmail.com",
-      "department": "IT",
-      "id": "aNn5v4bVW2s"
-    },
-    {
       "name": "keka dinda",
       "email": "keka@gmail.com",
       "department": "MCA",
       "id": "-_MfNVmUnhk"
+    },
+    {
+      "name": "sallu bhai",
+      "email": "sallu@gmail.com",
+      "department": "GA",
+      "id": "gDUWJqYTIaQ"
+    },
+    {
+      "name": "sujan khan",
+      "email": "kekadinda43@gmail.com",
+      "department": "IT",
+      "id": "CBVNwn47ZGs"
+    },
+    {
+      "name": "keka dinda",
+      "email": "kekadinda43@gmail.com",
+      "department": "HR",
+      "id": "pDeCmXpjyWs"
+    },
+    {
+      "name": "kunal",
+      "email": "kunal@gmail.com",
+      "department": "it",
+      "id": "WmRJBMxPXV8"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"

@@ -1,11 +1,13 @@
 
-import { useState, useEffect } from "react";
+import { useContext } from "react";
 import { BrowserRouter, Routes, Route } from "react-router";
 
 import "./App.css";
 
 // Components
 import Navbar from "./components/Navbar";
+import PreferencesPanel from "./components/PreferencesPanel";
+import ErrorBoundary from "./components/ErrorBoundary";
 
 // Pages
 import Home from "./pages/Home";
@@ -14,86 +16,16 @@ import EmployeeDetails from "./pages/EmployeeDetails";
 import AddEmployee from "./pages/AddEmployee";
 import EditEmployee from "./pages/EditEmployee";
 
-// API functions
-import {
-  getEmployees,
-  createEmployee,
-  updateEmployee,
-  deleteEmployee
-} from "./services/employeeService";
+// Context and Providers
+import EmployeeProvider from "./context/EmployeeProvider";
+import PreferencesProvider from "./context/PreferencesProvider";
+import { PreferencesContext } from "./context/PreferencesContext";
 
-function App() {
-  const [employees, setEmployees] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [search, setSearch] = useState("");
+function AppRoutes() {
+  // Get shared user preferences
+  const { userName, theme } = useContext(PreferencesContext);
 
-  // GET - Load employees
-  useEffect(() => {
-    let ignore = false;
-
-    async function loadEmployees() {
-      try {
-        const data = await getEmployees();
-
-        if (!ignore) {
-          setEmployees(data);
-        }
-      } catch (error) {
-        if (!ignore) {
-          setError("Unable to load employees.");
-        }
-      } finally {
-        if (!ignore) {
-          setLoading(false);
-        }
-      }
-    }
-
-    loadEmployees();
-
-    return () => {
-      ignore = true;
-    };
-  }, []);
-
-  // POST - Add employee
-  async function addEmployee(newEmployee) {
-    const savedEmployee = await createEmployee(newEmployee);
-
-    setEmployees((previousEmployees) => [
-      ...previousEmployees,
-      savedEmployee
-    ]);
-
-    setSearch("");
-  }
-
-  // PUT - Edit employee
-  async function editEmployee(id, updatedData) {
-    const savedEmployee = await updateEmployee(id, updatedData);
-
-    setEmployees((previousEmployees) =>
-      previousEmployees.map((employee) =>
-        String(employee.id) === String(id)
-          ? savedEmployee
-          : employee
-      )
-    );
-  }
-
-  // DELETE - Remove employee
-  async function removeEmployee(id) {
-    await deleteEmployee(id);
-
-    setEmployees((previousEmployees) =>
-      previousEmployees.filter(
-        (employee) => String(employee.id) !== String(id)
-      )
-    );
-
-    setSearch("");
-  }
+  const darkMode = theme === "dark";
 
   return (
     <BrowserRouter>
@@ -102,60 +34,67 @@ function App() {
 
         <Navbar />
 
+        {/* User Preferences */}
+        <PreferencesPanel />
+
+        {/* Welcome message */}
+        <div
+          style={{
+            padding: "10px",
+            marginBottom: "15px",
+            borderRadius: "6px",
+            backgroundColor: darkMode ? "#263445" : "#e8edf3",
+            color: darkMode ? "white" : "#222"
+          }}
+        >
+          Welcome, {userName.trim() || "Guest"}!
+        </div>
+
         <Routes>
+          {/* Home Page */}
           <Route
             path="/"
             element={<Home />}
           />
 
+          {/* Employee List */}
           <Route
             path="/employees"
-            element={
-              <EmployeeList
-                employees={employees}
-                loading={loading}
-                error={error}
-                search={search}
-                setSearch={setSearch}
-              />
-            }
+            element={<EmployeeList />}
           />
 
+          {/* Employee Details */}
           <Route
             path="/employees/:id"
-            element={
-              <EmployeeDetails
-                employees={employees}
-                loading={loading}
-                error={error}
-                removeEmployee={removeEmployee}
-              />
-            }
+            element={<EmployeeDetails />}
           />
 
+          {/* Add Employee */}
           <Route
             path="/add-employee"
-            element={
-              <AddEmployee
-                addEmployee={addEmployee}
-              />
-            }
+            element={<AddEmployee />}
           />
 
+          {/* Edit Employee */}
           <Route
             path="/employees/:id/edit"
-            element={
-              <EditEmployee
-                employees={employees}
-                loading={loading}
-                error={error}
-                editEmployee={editEmployee}
-              />
-            }
+            element={<EditEmployee />}
           />
         </Routes>
       </div>
     </BrowserRouter>
+  );
+}
+
+function App() {
+  return (
+    <ErrorBoundary>
+      <EmployeeProvider>
+        <PreferencesProvider>
+          <AppRoutes />
+        </PreferencesProvider>
+      </EmployeeProvider>
+    </ErrorBoundary>
   );
 }
 

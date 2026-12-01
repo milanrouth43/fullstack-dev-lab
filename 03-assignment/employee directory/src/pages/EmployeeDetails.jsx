@@ -1,13 +1,18 @@
 
-import { useState } from "react";
+import { useState, useContext } from "react";
 import { useParams, Link, useNavigate } from "react-router";
 
-function EmployeeDetails({
-  employees,
-  loading,
-  error,
-  removeEmployee
-}) {
+import { EmployeeContext } from "../context/EmployeeContext";
+
+function EmployeeDetails() {
+  // Get shared data from Context
+  const {
+    employees,
+    loading,
+    error,
+    removeEmployee
+  } = useContext(EmployeeContext);
+
   const { id } = useParams();
   const navigate = useNavigate();
 
@@ -19,7 +24,7 @@ function EmployeeDetails({
     (person) => String(person.id) === id
   );
 
-  // Handle employee deletion
+  // Delete employee
   async function handleDelete() {
     const confirmDelete = window.confirm(
       "Are you sure you want to delete this employee?"
@@ -34,7 +39,6 @@ function EmployeeDetails({
 
     try {
       await removeEmployee(id);
-
       navigate("/employees");
     } catch (error) {
       setDeleteError("Unable to delete employee.");
@@ -83,9 +87,7 @@ function EmployeeDetails({
       {deleteError && <p role="alert">{deleteError}</p>}
 
       <p>
-        <Link to="/employees">
-          Back to Employees
-        </Link>
+        <Link to="/employees">Back to Employees</Link>
       </p>
     </div>
   );

@@ -1,8 +1,13 @@
 
-import { useState } from "react";
+import { useState, useContext } from "react";
 import { useNavigate } from "react-router";
 
-function AddEmployee({ addEmployee }) {
+import { EmployeeContext } from "../context/EmployeeContext";
+
+function AddEmployee() {
+  // Get addEmployee function from Context
+  const { addEmployee } = useContext(EmployeeContext);
+
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [department, setDepartment] = useState("");
@@ -15,7 +20,6 @@ function AddEmployee({ addEmployee }) {
   async function handleSubmit(event) {
     event.preventDefault();
 
-    // Check empty fields
     if (
       name.trim() === "" ||
       email.trim() === "" ||
@@ -25,7 +29,6 @@ function AddEmployee({ addEmployee }) {
       return;
     }
 
-    // Create employee object
     const newEmployee = {
       name: name.trim(),
       email: email.trim(),
@@ -36,10 +39,7 @@ function AddEmployee({ addEmployee }) {
     setError("");
 
     try {
-      // Send employee data to the parent
       await addEmployee(newEmployee);
-
-      // Go to the employee list
       navigate("/employees");
     } catch (error) {
       setError("Unable to add employee. Please try again.");
@@ -75,7 +75,9 @@ function AddEmployee({ addEmployee }) {
           required
         />
 
-        <label htmlFor="employee-department">Department:</label>
+        <label htmlFor="employee-department">
+          Department:
+        </label>
         <input
           id="employee-department"
           type="text"

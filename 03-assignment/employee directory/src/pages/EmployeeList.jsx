@@ -1,45 +1,72 @@
 
-import { useState } from "react";
+import React, {
+  useState,
+  useContext,
+  useMemo,
+  useCallback
+} from "react";
 
+import { EmployeeContext } from "../context/EmployeeContext";
 import SearchBar from "../components/SearchBar";
 import EmployeeCard from "../components/EmployeeCard";
 
-function EmployeeList({
-  employees,
-  loading,
-  error,
-  search,
-  setSearch
-}) {
-  // Store selected department
+// Avoid unnecessary re-renders when props are unchanged
+const MemoSearchBar = React.memo(SearchBar);
+const MemoEmployeeCard = React.memo(EmployeeCard);
+
+function EmployeeList() {
+  // Get employee data from Context
+  const {
+    employees,
+    loading,
+    error,
+    search,
+    setSearch
+  } = useContext(EmployeeContext);
+
+  // Local state for department filter
   const [department, setDepartment] = useState("All");
 
-  // Get unique departments from employee data
-  const departments = [
-    ...new Set(employees.map((employee) => employee.department))
-  ];
+  // useMemo - Calculate unique departments
+  const departments = useMemo(() => {
+    return [
+      ...new Set(
+        employees.map((employee) => employee.department)
+      )
+    ];
+  }, [employees]);
 
-  // Filter employees by name, email and department
-  const filteredEmployees = employees.filter((employee) => {
+  // useMemo - Filter employees
+  const filteredEmployees = useMemo(() => {
     const searchText = search.toLowerCase().trim();
 
-    const matchesSearch =
-      employee.name.toLowerCase().includes(searchText) ||
-      employee.email.toLowerCase().includes(searchText);
+    return employees.filter((employee) => {
+      const matchesSearch =
+        employee.name.toLowerCase().includes(searchText) ||
+        employee.email.toLowerCase().includes(searchText);
 
-    const matchesDepartment =
-      department === "All" ||
-      employee.department === department;
+      const matchesDepartment =
+        department === "All" ||
+        employee.department === department;
 
-    return matchesSearch && matchesDepartment;
-  });
+      return matchesSearch && matchesDepartment;
+    });
+  }, [employees, search, department]);
+
+  // useCallback - Handle search changes
+  const handleSearchChange = useCallback(
+    (value) => {
+      setSearch(value);
+    },
+    [setSearch]
+  );
 
   // Loading state
   if (loading) {
     return <p>Loading employees...</p>;
   }
 
-  // API error state
+  // Error state
   if (error) {
     return <p>{error}</p>;
   }
@@ -48,10 +75,10 @@ function EmployeeList({
     <div>
       <h2>Employee List</h2>
 
-      {/* Search component */}
-      <SearchBar
+      {/* Search using memoized component */}
+      <MemoSearchBar
         search={search}
-        setSearch={setSearch}
+        setSearch={handleSearchChange}
       />
 
       {/* Department filter */}
@@ -93,14 +120,14 @@ function EmployeeList({
 
       <p>Showing {filteredEmployees.length} employees</p>
 
-      {/* Display employees */}
+      {/* Display matching employees */}
       {employees.length === 0 ? (
         <p>No employees available.</p>
       ) : filteredEmployees.length === 0 ? (
         <p>No matching employees found.</p>
       ) : (
         filteredEmployees.map((employee) => (
-          <EmployeeCard
+          <MemoEmployeeCard
             key={employee.id}
             employee={employee}
           />

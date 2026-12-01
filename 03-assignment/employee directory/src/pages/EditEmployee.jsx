@@ -1,17 +1,26 @@
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useContext } from "react";
 import { useParams, useNavigate, Link } from "react-router";
 
-function EditEmployee({ employees, loading, error, editEmployee }) {
+import { EmployeeContext } from "../context/EmployeeContext";
+
+function EditEmployee() {
+  // Get employee data and edit function from Context
+  const {
+    employees,
+    loading,
+    error,
+    editEmployee
+  } = useContext(EmployeeContext);
+
   const { id } = useParams();
   const navigate = useNavigate();
 
-  // Find the employee using the URL ID
+  // Find employee using URL ID
   const employee = employees.find(
     (person) => String(person.id) === id
   );
 
-  // Form states
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [department, setDepartment] = useState("");
@@ -19,7 +28,7 @@ function EditEmployee({ employees, loading, error, editEmployee }) {
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState("");
 
-  // Fill the form with existing employee details
+  // Fill form with existing employee details
   useEffect(() => {
     if (employee) {
       setName(employee.name);
@@ -28,7 +37,6 @@ function EditEmployee({ employees, loading, error, editEmployee }) {
     }
   }, [employee]);
 
-  // Handle form submission
   async function handleSubmit(event) {
     event.preventDefault();
 
@@ -52,7 +60,6 @@ function EditEmployee({ employees, loading, error, editEmployee }) {
 
     try {
       await editEmployee(id, updatedData);
-
       navigate(`/employees/${id}`);
     } catch (error) {
       setFormError("Unable to update employee.");
@@ -98,7 +105,9 @@ function EditEmployee({ employees, loading, error, editEmployee }) {
           required
         />
 
-        <label htmlFor="edit-department">Department:</label>
+        <label htmlFor="edit-department">
+          Department:
+        </label>
         <input
           id="edit-department"
           type="text"
