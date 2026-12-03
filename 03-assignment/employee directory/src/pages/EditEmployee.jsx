@@ -3,9 +3,12 @@ import { useState, useEffect, useContext } from "react";
 import { useParams, useNavigate, Link } from "react-router";
 
 import { EmployeeContext } from "../context/EmployeeContext";
+import { validateEmployee } from "../utils/validateEmployee";
+
+import Input from "../components/Input";
+import Button from "../components/Button";
 
 function EditEmployee() {
-  // Get employee data and edit function from Context
   const {
     employees,
     loading,
@@ -16,19 +19,21 @@ function EditEmployee() {
   const { id } = useParams();
   const navigate = useNavigate();
 
-  // Find employee using URL ID
+  // Find the employee using the URL ID
   const employee = employees.find(
     (person) => String(person.id) === id
   );
 
+  // Form states
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [department, setDepartment] = useState("");
 
+  const [errors, setErrors] = useState({});
+  const [apiError, setApiError] = useState("");
   const [saving, setSaving] = useState(false);
-  const [formError, setFormError] = useState("");
 
-  // Fill form with existing employee details
+  // Load existing employee details into the form
   useEffect(() => {
     if (employee) {
       setName(employee.name);
@@ -40,12 +45,22 @@ function EditEmployee() {
   async function handleSubmit(event) {
     event.preventDefault();
 
-    if (
-      name.trim() === "" ||
-      email.trim() === "" ||
-      department.trim() === ""
-    ) {
-      setFormError("Please fill in all fields.");
+    const form = {
+      name,
+      email,
+      department
+    };
+
+    // Validate form, excluding current employee ID
+    const formErrors = validateEmployee(
+      form,
+      employees,
+      id
+    );
+
+    setErrors(formErrors);
+
+    if (Object.keys(formErrors).length > 0) {
       return;
     }
 
@@ -56,13 +71,13 @@ function EditEmployee() {
     };
 
     setSaving(true);
-    setFormError("");
+    setApiError("");
 
     try {
       await editEmployee(id, updatedData);
       navigate(`/employees/${id}`);
     } catch (error) {
-      setFormError("Unable to update employee.");
+      setApiError("Unable to update employee.");
     } finally {
       setSaving(false);
     }
@@ -84,41 +99,55 @@ function EditEmployee() {
     <div>
       <h2>Edit Employee</h2>
 
-      {formError && <p role="alert">{formError}</p>}
+      {apiError && <p role="alert">{apiError}</p>}
 
-      <form onSubmit={handleSubmit}>
-        <label htmlFor="edit-name">Name:</label>
-        <input
+      <form onSubmit={handleSubmit} noValidate>
+        <Input
+          label="Name:"
           id="edit-name"
-          type="text"
           value={name}
-          onChange={(event) => setName(event.target.value)}
-          required
+          onChange={(event) => {
+            setName(event.target.value);
+            setErrors((previous) => ({
+              ...previous,
+              name: ""
+            }));
+          }}
+          error={errors.name}
         />
 
-        <label htmlFor="edit-email">Email:</label>
-        <input
+        <Input
+          label="Email:"
           id="edit-email"
           type="email"
           value={email}
-          onChange={(event) => setEmail(event.target.value)}
-          required
+          onChange={(event) => {
+            setEmail(event.target.value);
+            setErrors((previous) => ({
+              ...previous,
+              email: ""
+            }));
+          }}
+          error={errors.email}
         />
 
-        <label htmlFor="edit-department">
-          Department:
-        </label>
-        <input
+        <Input
+          label="Department:"
           id="edit-department"
-          type="text"
           value={department}
-          onChange={(event) => setDepartment(event.target.value)}
-          required
+          onChange={(event) => {
+            setDepartment(event.target.value);
+            setErrors((previous) => ({
+              ...previous,
+              department: ""
+            }));
+          }}
+          error={errors.department}
         />
 
-        <button type="submit" disabled={saving}>
+        <Button type="submit" disabled={saving}>
           {saving ? "Updating..." : "Update Employee"}
-        </button>
+        </Button>
       </form>
 
       <p>

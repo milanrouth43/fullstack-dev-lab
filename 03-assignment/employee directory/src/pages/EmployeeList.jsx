@@ -7,10 +7,13 @@ import React, {
 } from "react";
 
 import { EmployeeContext } from "../context/EmployeeContext";
+
 import SearchBar from "../components/SearchBar";
 import EmployeeCard from "../components/EmployeeCard";
+import Table from "../components/Table";
+import Button from "../components/Button";
 
-// Avoid unnecessary re-renders when props are unchanged
+// Memoized components
 const MemoSearchBar = React.memo(SearchBar);
 const MemoEmployeeCard = React.memo(EmployeeCard);
 
@@ -24,10 +27,12 @@ function EmployeeList() {
     setSearch
   } = useContext(EmployeeContext);
 
-  // Local state for department filter
+  // Local states
   const [department, setDepartment] = useState("All");
+  const [sortBy, setSortBy] = useState("name-asc");
+  const [viewMode, setViewMode] = useState("cards");
 
-  // useMemo - Calculate unique departments
+  // Get unique departments
   const departments = useMemo(() => {
     return [
       ...new Set(
@@ -36,11 +41,12 @@ function EmployeeList() {
     ];
   }, [employees]);
 
-  // useMemo - Filter employees
+  // Search, filter and sort employees
   const filteredEmployees = useMemo(() => {
     const searchText = search.toLowerCase().trim();
 
-    return employees.filter((employee) => {
+    // Step 1: Search and filter
+    const result = employees.filter((employee) => {
       const matchesSearch =
         employee.name.toLowerCase().includes(searchText) ||
         employee.email.toLowerCase().includes(searchText);
@@ -51,9 +57,32 @@ function EmployeeList() {
 
       return matchesSearch && matchesDepartment;
     });
-  }, [employees, search, department]);
 
-  // useCallback - Handle search changes
+    // Step 2: Sort the filtered employees
+    const sortedEmployees = [...result].sort((a, b) => {
+      if (sortBy === "name-asc") {
+        return a.name.localeCompare(b.name);
+      }
+
+      if (sortBy === "name-desc") {
+        return b.name.localeCompare(a.name);
+      }
+
+      if (sortBy === "department-asc") {
+        return a.department.localeCompare(b.department);
+      }
+
+      if (sortBy === "department-desc") {
+        return b.department.localeCompare(a.department);
+      }
+
+      return 0;
+    });
+
+    return sortedEmployees;
+  }, [employees, search, department, sortBy]);
+
+  // Stable search callback
   const handleSearchChange = useCallback(
     (value) => {
       setSearch(value);
@@ -61,12 +90,19 @@ function EmployeeList() {
     [setSearch]
   );
 
-  // Loading state
+  // Switch between Card and Table View
+  function toggleView() {
+    setViewMode((previous) =>
+      previous === "cards" ? "table" : "cards"
+    );
+  }
+
+  // Loading
   if (loading) {
     return <p>Loading employees...</p>;
   }
 
-  // Error state
+  // API error
   if (error) {
     return <p>{error}</p>;
   }
@@ -75,14 +111,14 @@ function EmployeeList() {
     <div>
       <h2>Employee List</h2>
 
-      {/* Search using memoized component */}
+      {/* Search */}
       <MemoSearchBar
         search={search}
         setSearch={handleSearchChange}
       />
 
       {/* Department filter */}
-      <div style={{ marginBottom: "20px" }}>
+      <div style={{ marginBottom: "15px" }}>
         <label htmlFor="department-filter">
           Filter by Department:
         </label>
@@ -116,15 +152,60 @@ function EmployeeList() {
         </select>
       </div>
 
+      {/* Sorting */}
+      <div style={{ marginBottom: "20px" }}>
+        <label htmlFor="sort-by">
+          Sort By:
+        </label>
+
+        <br />
+
+        <select
+          id="sort-by"
+          value={sortBy}
+          onChange={(event) =>
+            setSortBy(event.target.value)
+          }
+          style={{
+            padding: "10px",
+            width: "200px",
+            marginTop: "8px",
+            border: "1px solid #bbb",
+            borderRadius: "5px"
+          }}
+        >
+          <option value="name-asc">Name: A to Z</option>
+          <option value="name-desc">Name: Z to A</option>
+          <option value="department-asc">
+            Department: A to Z
+          </option>
+          <option value="department-desc">
+            Department: Z to A
+          </option>
+        </select>
+      </div>
+
+      {/* Employee count */}
       <h3>Total Employees: {employees.length}</h3>
 
       <p>Showing {filteredEmployees.length} employees</p>
 
-      {/* Display matching employees */}
+      {/* Card / Table switch */}
+      <div style={{ marginBottom: "20px" }}>
+        <Button onClick={toggleView}>
+          {viewMode === "cards"
+            ? "Show Table View"
+            : "Show Card View"}
+        </Button>
+      </div>
+
+      {/* Employee results */}
       {employees.length === 0 ? (
         <p>No employees available.</p>
       ) : filteredEmployees.length === 0 ? (
         <p>No matching employees found.</p>
+      ) : viewMode === "table" ? (
+        <Table employees={filteredEmployees} />
       ) : (
         filteredEmployees.map((employee) => (
           <MemoEmployeeCard

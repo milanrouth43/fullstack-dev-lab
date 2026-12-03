@@ -32,7 +32,7 @@
     },
     {
       "name": "sujan khan",
-      "email": "kekadinda43@gmail.com",
+      "email": "kekadinda434@gmail.com",
       "department": "IT",
       "id": "CBVNwn47ZGs"
     },
@@ -47,6 +47,12 @@
       "email": "kunal@gmail.com",
       "department": "it",
       "id": "WmRJBMxPXV8"
+    },
+    {
+      "name": "dj",
+      "email": "dj@gmail.com",
+      "department": "dj",
+      "id": "xWslktfTyZM"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"
