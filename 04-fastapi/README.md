@@ -1,16 +1,17 @@
 # FastAPI
 
-Python API examples organized by date. Each topic includes commented source code, a short README, and questions with answers.
+Python API examples organized by date. Each topic includes runnable code, a short explanation, and questions with answers.
 
 ## Topics
 
 | Day | Topics |
 | --- | --- |
 | [Day 1 — 8 December](./day-01-08-dec/README.md) | FastAPI introduction, routing, Pydantic models, Swagger UI, error handling |
+| [Day 2 — 16 December](./day-02-16-dec/README.md) | PostgreSQL, SQLAlchemy, database models, CRUD, validation and error handling |
 
-## Run locally (Windows PowerShell)
+## Setup (Windows PowerShell)
 
-**Requirements:** Python 3.11 or newer.
+Install Python 3.11+ and PostgreSQL. Create a local PostgreSQL database named `employee_db` using pgAdmin or `psql`.
 
 From the repository root:
 
@@ -20,18 +21,28 @@ py -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-Run an example:
+To run Day 2 database examples, copy `.env.example` to `.env`, then update the PostgreSQL username and password:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+The `.env` file is local and must not be committed. For passwords with special characters, URL-encode them in the database URL.
+
+## Run examples
+
+Day 1 FastAPI example:
 
 ```powershell
 .\.venv\Scripts\python.exe -m fastapi dev day-01-08-dec/01-introduction-to-fastapi/examples/01-hello-fastapi.py
 ```
 
-Open `http://127.0.0.1:8000/docs` for Swagger UI or `http://127.0.0.1:8000` for the API root. Use `Ctrl + C` to stop the server.
+Day 2 PostgreSQL connection example:
 
-To run another example, replace the example file path in the last command. Only one FastAPI server is needed at a time. The API examples do not need Node.js, npm, a database, or Postman.
+```powershell
+.\.venv\Scripts\python.exe day-02-16-dec/02-fastapi-postgresql-connection/examples/01-test-connection.py
+```
 
-## Notes
+For `.py` API examples, use `-m fastapi dev` and open `http://127.0.0.1:8000/docs`. For `.sql` examples, use the pgAdmin Query Tool. See each topic's README for the exact command.
 
-- Each Python example creates its own `app` and runs independently.
-- Request bodies are JSON. The interactive `/docs` page can send GET, POST, PUT and DELETE requests.
-- Examples that store records in Python variables reset when the server restarts.
+Stop the running server with `Ctrl + C` before starting another one.
